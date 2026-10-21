@@ -1,4 +1,5 @@
 require 'helper'
+require 'json'
 
 describe OmniAuth::AuthHash do
   subject { OmniAuth::AuthHash.new }
@@ -52,11 +53,11 @@ describe OmniAuth::AuthHash do
     end
   end
 
-  it 'copies a supplied Mash instead of sharing its nested values' do
-    mash = Hashie::Mash.new(:urls => {:blog => 'https://example.com'})
-    subject.info = mash
+  it 'copies a supplied hash instead of sharing its nested values' do
+    hash = {:urls => {:blog => 'https://example.com'}}
+    subject.info = hash
     subject.info.urls.blog = 'https://example.org'
-    expect(mash.urls.blog).to eq('https://example.com')
+    expect(hash).to eq(:urls => {:blog => 'https://example.com'})
   end
 
   it 'does not try to parse `string` as InfoHash' do
@@ -65,7 +66,25 @@ describe OmniAuth::AuthHash do
   end
 
   it 'has a subkey_class' do
-    expect(OmniAuth::AuthHash.subkey_class).to eq Hashie::Mash
+    expect(OmniAuth::AuthHash.subkey_class).to eq OmniAuth::KeyStore
+  end
+
+  it 'converts other nested hashes into plain KeyStores' do
+    auth = OmniAuth::AuthHash.new(:credentials => {:token => 'abc'})
+    expect(auth.credentials).to be_instance_of(OmniAuth::KeyStore)
+  end
+
+  it 'converts a supplied KeyStore info into an InfoHash' do
+    subject.info = OmniAuth::KeyStore.new(:name => 'Awesome')
+    expect(subject.info).to be_instance_of(OmniAuth::AuthHash::InfoHash)
+  end
+
+  it 'keeps a nil info' do
+    expect(OmniAuth::AuthHash.new(:info => nil).info).to be_nil
+  end
+
+  it 'keeps an info that is not a hash' do
+    expect(OmniAuth::AuthHash.new(:info => 'none').info).to eq('none')
   end
 
   describe '#valid?' do
@@ -179,6 +198,27 @@ describe OmniAuth::AuthHash do
       expect(subject.to_hash['info']['urls']).to eq('Homepage' => 'http://homepage.com')
     end
   end
+  describe '#to_json' do
+    subject do
+      OmniAuth::AuthHash.new(:uid => '123', :info => {:first_name => 'Ada', :last_name => 'Lovelace', :info => {:nickname => 'ada'}})
+    end
+
+    it "includes each info hash's name, as it did when it was a Hashie::Mash" do
+      expect(JSON.parse(subject.to_json)).to eq(
+        'uid' => '123',
+        'info' => {'first_name' => 'Ada', 'last_name' => 'Lovelace', 'name' => 'Ada Lovelace', 'info' => {'nickname' => 'ada', 'name' => 'ada'}}
+      )
+      expect(JSON.parse(JSON.generate([subject.info])).first['name']).to eq('Ada Lovelace')
+    end
+
+    it 'passes its options on, such as for pretty JSON' do
+      expect(JSON.pretty_generate(subject.info)).to start_with(%({\n  "first_name": "Ada",))
+    end
+
+    it "leaves the name out of a subset's JSON" do
+      expect(JSON.parse(subject.info.slice(:first_name).to_json)).to eq('first_name' => 'Ada')
+    end
+  end
 
   describe OmniAuth::AuthHash::InfoHash do
     describe '#valid?' do
@@ -198,7 +238,7 @@ describe OmniAuth::AuthHash do
     end
 
     it 'has a subkey_class' do
-      expect(OmniAuth::AuthHash::InfoHash.subkey_class).to eq Hashie::Mash
+      expect(OmniAuth::AuthHash::InfoHash.subkey_class).to eq OmniAuth::KeyStore
     end
 
     describe 'subsets' do
@@ -223,25 +263,9 @@ describe OmniAuth::AuthHash do
       it 'still adds a calculated name to the full hash' do
         expect(info.to_hash['name']).to eq('meatbag')
       end
-    end
 
-    require 'hashie/version'
-    if Gem::Version.new(Hashie::VERSION) >= Gem::Version.new('3.5.1')
-      context 'with Hashie 3.5.1+' do
-        around(:each) do |example|
-          original_logger = Hashie.logger
-          example.run
-          Hashie.logger = original_logger
-        end
-
-        it 'does not log anything in Hashie 3.5.1+' do
-          logger = double('Logger')
-          expect(logger).not_to receive(:warn)
-
-          Hashie.logger = logger
-
-          subject.name = 'test'
-        end
+      it 'adds a calculated name under a symbol key when symbolizing keys' do
+        expect(info.to_hash(:symbolize_keys => true)).to eq(:email => 'fry@planetexpress.com', :nickname => 'meatbag', :name => 'meatbag')
       end
     end
   end
