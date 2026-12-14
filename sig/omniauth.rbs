@@ -122,6 +122,8 @@ module OmniAuth
 
     def regular_writer: (untyped key, untyped value) -> untyped
 
+    private def to_info_hash: (Hash[untyped, untyped] value) -> InfoHash
+
     def provider: () -> String?
     def provider?: () -> bool
     def uid: () -> String?

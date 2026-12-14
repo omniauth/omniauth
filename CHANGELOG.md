@@ -13,6 +13,9 @@ versioned together, so those entries cover all of them.
 
 ## [Unreleased]
 
+### Security
+- `OmniAuth::AuthHash` no longer takes quadratic time to build from provider data that nests `info` keys inside each other. ([GHSA-hrv3-7rwv-g99h](https://github.com/omniauth/omniauth/security/advisories/GHSA-hrv3-7rwv-g99h))
+
 ## [2.4.2] - 2026-11-18
 
 ### Added

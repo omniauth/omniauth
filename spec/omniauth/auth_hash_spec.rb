@@ -25,6 +25,35 @@ describe OmniAuth::AuthHash do
     expect(subject['info']).to be_instance_of(OmniAuth::AuthHash::InfoHash)
   end
 
+  context 'with info nested inside info' do
+    let(:nested) do
+      hash = {'name' => 'Awesome'}
+      3.times { hash = {'info' => hash} }
+      hash
+    end
+
+    it 'converts info to an InfoHash at every level' do
+      info = OmniAuth::AuthHash.new(:info => nested).info
+      3.times do
+        expect(info).to be_instance_of(OmniAuth::AuthHash::InfoHash)
+        info = info.info
+      end
+      expect(info.name).to eq('Awesome')
+    end
+
+    it 'builds one InfoHash per level instead of copying each subtree again' do
+      expect(OmniAuth::AuthHash::InfoHash).to receive(:new).exactly(4).times.and_call_original
+      OmniAuth::AuthHash.new(:info => nested)
+    end
+  end
+
+  it 'copies a supplied Mash instead of sharing its nested values' do
+    mash = Hashie::Mash.new(:urls => {:blog => 'https://example.com'})
+    subject.info = mash
+    subject.info.urls.blog = 'https://example.org'
+    expect(mash.urls.blog).to eq('https://example.com')
+  end
+
   it 'does not try to parse `string` as InfoHash' do
     subject.weird_field = {:info => 'string'}
     expect(subject.weird_field.info).to eq 'string'

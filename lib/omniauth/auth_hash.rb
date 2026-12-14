@@ -21,7 +21,7 @@ module OmniAuth
     end
 
     def regular_writer(key, value)
-      value = InfoHash.new(value) if key.eql?('info') && value.is_a?(Hash) && !value.is_a?(InfoHash)
+      value = to_info_hash(value) if key.eql?('info') && value.is_a?(Hash) && !value.is_a?(InfoHash)
       super
     end
 
@@ -74,6 +74,21 @@ module OmniAuth
         info.instance_variable_set(:@subset, nil)
         info
       end
+    end
+
+  private
+
+    # Hashie hands the writer an AuthHash it has just copied, so its entries
+    # can move into the InfoHash as they are. Copying it again with
+    # InfoHash.new would repeat that work at every nested info key, which
+    # takes quadratic time. Any other hash may belong to the caller, so it
+    # is still copied.
+    def to_info_hash(value)
+      return InfoHash.new(value) unless value.is_a?(AuthHash)
+
+      info = InfoHash.new
+      value.each_pair { |k, v| info.regular_writer(k, v) }
+      info
     end
   end
 end
