@@ -45,6 +45,11 @@ describe OmniAuth::AuthHash do
       expect(OmniAuth::AuthHash::InfoHash).to receive(:new).exactly(4).times.and_call_original
       OmniAuth::AuthHash.new(:info => nested)
     end
+
+    it 'builds one InfoHash per level in an AuthHash subclass too' do
+      expect(OmniAuth::AuthHash::InfoHash).to receive(:new).exactly(4).times.and_call_original
+      Class.new(OmniAuth::AuthHash).new(:info => nested)
+    end
   end
 
   it 'copies a supplied Mash instead of sharing its nested values' do
