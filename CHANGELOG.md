@@ -13,6 +13,8 @@ versioned together, so those entries cover all of them.
 
 ## [Unreleased]
 
+## [2.4.3] - 2026-12-14
+
 ### Security
 - `OmniAuth::AuthHash` no longer takes quadratic time to build from provider data that nests `info` keys inside each other. ([GHSA-hrv3-7rwv-g99h](https://github.com/omniauth/omniauth/security/advisories/GHSA-hrv3-7rwv-g99h))
 
@@ -703,7 +705,8 @@ versioned together, so those entries cover all of them.
 ### Added
 - Initial release, made up of `oa-core` (`OmniAuth::Builder` and a Password strategy), `oa-oauth` (OAuth and OAuth 2.0 with Twitter, LinkedIn, Facebook and GitHub) and `oa-openid` (OpenID).
 
-[Unreleased]: https://github.com/omniauth/omniauth/compare/v2.4.2...HEAD
+[Unreleased]: https://github.com/omniauth/omniauth/compare/v2.4.3...HEAD
+[2.4.3]: https://github.com/omniauth/omniauth/compare/v2.4.2...v2.4.3
 [2.4.2]: https://github.com/omniauth/omniauth/compare/v2.4.1...v2.4.2
 [2.4.1]: https://github.com/omniauth/omniauth/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/omniauth/omniauth/compare/v2.3.1...v2.4.0
