@@ -33,7 +33,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Set up Ruby
-      uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
       with:
         # Sigstore signing fails on Ruby 4.0, whose json 3 rejects options
         # that protobug 0.1.0 passes to JSON.parse. Use 3.4 until it's fixed.
