@@ -14,7 +14,10 @@ module OmniAuth
     # remembered_sign_in.
     #
     # The sign-ins live in the session, which is often a 4 KB cookie, so
-    # each one stores only what isn't empty.
+    # each one stores only what isn't empty. They're stored as an array of
+    # [key, sign-in] pairs, oldest first, not as a hash: some session
+    # stores don't keep a hash's keys in order, such as a Postgres jsonb
+    # column, which sorts them, and the order says which sign-in to forget.
     module SignIns
       # How many sign-ins are remembered. Remembering another forgets the
       # oldest.
@@ -42,7 +45,7 @@ module OmniAuth
         sign_ins = remembered_sign_ins
         sign_ins.delete(key)
         sign_ins[key] = sign_in
-        session['omniauth.sign_ins'] = sign_ins.to_a.last(OmniAuth.config.max_remembered_sign_ins).to_h
+        session['omniauth.sign_ins'] = sign_ins.to_a.last(OmniAuth.config.max_remembered_sign_ins)
       end
 
       # The key the callback sends back, which a strategy that calls
@@ -62,7 +65,7 @@ module OmniAuth
         sign_ins = remembered_sign_ins
         remembered = sign_ins.keys.detect { |stored| Rack::Utils.secure_compare(stored, key) } if key.instance_of?(String)
         sign_in = sign_ins.delete(remembered)
-        session['omniauth.sign_ins'] = sign_ins if sign_in
+        session['omniauth.sign_ins'] = sign_ins.to_a if sign_in
         @remembered_sign_in = sign_in
       end
 
@@ -75,14 +78,26 @@ module OmniAuth
         remembered_sign_in || fallback
       end
 
-      # A copy of the remembered sign-ins, which are changed by assigning the
-      # session key, not in place.
+      # A copy of the remembered sign-ins, oldest first, which are changed by
+      # assigning the session key, not in place. A hash is how OmniAuth
+      # stored them before 2.4.4, so a sign-in started before an upgrade
+      # still finishes after it.
       def remembered_sign_ins
         sign_ins = session['omniauth.sign_ins']
-        sign_ins.is_a?(Hash) ? sign_ins.dup : {}
+        case sign_ins
+        when Array then sign_ins.select { |pair| sign_in_pair?(pair) }.to_h
+        when Hash then sign_ins.dup
+        else {}
+        end
       end
 
     private
+
+      # Whether a stored entry is a [key, sign-in] pair, so a session holding
+      # anything else forgets it instead of raising.
+      def sign_in_pair?(pair)
+        pair.instance_of?(Array) && pair.size.eql?(2) && pair.first.instance_of?(String) && pair.last.is_a?(Hash)
+      end
 
       # Adds the origin and params stored for the current request phase to
       # sign_in, leaving out an empty origin, empty params, and params too
