@@ -114,7 +114,7 @@ module_function
 
   # count remembered sign-ins, keyed state1 to stateN, oldest first.
   def sign_ins(count)
-    (1..count).collect { |i| ["state#{i}", {'origin' => "/posts/#{i}", 'params' => {'tab' => i.to_s}}] }.to_h
+    (1..count).collect { |i| ["state#{i}", {'origin' => "/posts/#{i}", 'params' => {'tab' => i.to_s}}] }
   end
 
   # A copy of env with its own session and body, for work that changes

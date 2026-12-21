@@ -497,6 +497,8 @@ module OmniAuth
 
       def remembered_sign_ins: () -> Hash[String, Hash[String, untyped]]
 
+      def sign_in_pair?: (untyped pair) -> bool
+
       def add_origin_and_params: (Hash[String, untyped] sign_in) -> void
 
       def params_small_enough?: (Hash[String, untyped] params) -> bool
