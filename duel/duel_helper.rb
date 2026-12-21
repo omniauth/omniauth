@@ -112,9 +112,14 @@ module_function
     end.to_h
   end
 
-  # count remembered sign-ins, keyed state1 to stateN, oldest first.
+  # count remembered sign-ins, keyed state1 to stateN, oldest first, in
+  # the format the loaded OmniAuth stores them: [key, sign-in] pairs, or a
+  # hash before 2.4.4. Each version gets its own, since one that reads the
+  # other's as junk would skip the work these benchmarks measure. Once the
+  # baseline stores pairs too, this can build them alone.
   def sign_ins(count)
-    (1..count).collect { |i| ["state#{i}", {'origin' => "/posts/#{i}", 'params' => {'tab' => i.to_s}}] }
+    pairs = (1..count).collect { |i| ["state#{i}", {'origin' => "/posts/#{i}", 'params' => {'tab' => i.to_s}}] }
+    OmniAuth::Strategy::SignIns.private_method_defined?(:sign_in_pair?) ? pairs : pairs.to_h
   end
 
   # A copy of env with its own session and body, for work that changes

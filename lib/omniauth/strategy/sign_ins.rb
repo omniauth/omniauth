@@ -43,9 +43,9 @@ module OmniAuth
         sign_in = data ? data.dup : {} #: Hash[String, untyped]
         add_origin_and_params(sign_in)
         sign_ins = remembered_sign_ins
-        sign_ins.delete(key)
-        sign_ins[key] = sign_in
-        session['omniauth.sign_ins'] = sign_ins.to_a.last(OmniAuth.config.max_remembered_sign_ins)
+        sign_ins.reject! { |stored, _| stored.eql?(key) }
+        sign_ins << [key, sign_in]
+        session['omniauth.sign_ins'] = sign_ins.last(OmniAuth.config.max_remembered_sign_ins)
       end
 
       # The key the callback sends back, which a strategy that calls
@@ -63,10 +63,10 @@ module OmniAuth
 
         key = callback_sign_in_key
         sign_ins = remembered_sign_ins
-        remembered = sign_ins.keys.detect { |stored| Rack::Utils.secure_compare(stored, key) } if key.instance_of?(String)
-        sign_in = sign_ins.delete(remembered)
-        session['omniauth.sign_ins'] = sign_ins.to_a if sign_in
-        @remembered_sign_in = sign_in
+        index = sign_ins.index { |stored, _| Rack::Utils.secure_compare(stored, key) } if key.instance_of?(String)
+        pair = sign_ins.delete_at(index) if index
+        session['omniauth.sign_ins'] = sign_ins if pair
+        @remembered_sign_in = pair&.last
       end
 
       # The origin and params for this callback, removed from the session:
@@ -78,16 +78,16 @@ module OmniAuth
         remembered_sign_in || fallback
       end
 
-      # A copy of the remembered sign-ins, oldest first, which are changed by
-      # assigning the session key, not in place. A hash is how OmniAuth
-      # stored them before 2.4.4, so a sign-in started before an upgrade
-      # still finishes after it.
+      # A copy of the remembered sign-ins, as [key, sign-in] pairs, oldest
+      # first, which are changed by assigning the session key, not in place.
+      # A hash is how OmniAuth stored them before 2.4.4, so a sign-in started
+      # before an upgrade still finishes after it.
       def remembered_sign_ins
         sign_ins = session['omniauth.sign_ins']
         case sign_ins
-        when Array then sign_ins.select { |pair| sign_in_pair?(pair) }.to_h
-        when Hash then sign_ins.dup
-        else {}
+        when Array then sign_ins.select { |pair| sign_in_pair?(pair) }
+        when Hash then sign_ins.to_a
+        else []
         end
       end
 

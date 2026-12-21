@@ -495,7 +495,7 @@ module OmniAuth
       # session.
       def recall_sign_in: () -> Hash[String, untyped]
 
-      def remembered_sign_ins: () -> Hash[String, Hash[String, untyped]]
+      def remembered_sign_ins: () -> Array[[String, Hash[String, untyped]]]
 
       def sign_in_pair?: (untyped pair) -> bool
 
