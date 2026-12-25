@@ -28,6 +28,36 @@ describe OmniAuth::Strategy, 'test mode' do
     expect(ExampleStrategy.new(app).call(rack_env('/elsewhere'))).to eq([200, {}, ['false']])
   end
 
+  context 'on the request path' do
+    after do
+      OmniAuth.config.request_validation_phase = nil
+    end
+
+    it 'fails with :authenticity_error when the request validation phase rejects the request' do
+      error = OmniAuth::AuthenticityError.new('bad token')
+      OmniAuth.config.request_validation_phase = lambda { |_env| raise error }
+      env = rack_env('/auth/test', 'REQUEST_METHOD' => 'POST')
+
+      status, headers, = ExampleStrategy.new(app).call(env)
+      expect(status).to eq(302)
+      expect(headers['Location']).to eq('/auth/failure?message=authenticity_error&strategy=test')
+      expect(env['omniauth.error.type']).to eq(:authenticity_error)
+      expect(env['omniauth.error']).to equal(error)
+    end
+
+    it 'fails with the error message when another error is raised' do
+      error = RuntimeError.new('boom')
+      OmniAuth.config.request_validation_phase = lambda { |_env| raise error }
+      env = rack_env('/auth/test', 'REQUEST_METHOD' => 'POST')
+
+      status, headers, = ExampleStrategy.new(app).call(env)
+      expect(status).to eq(302)
+      expect(headers['Location']).to eq('/auth/failure?message=boom&strategy=test')
+      expect(env['omniauth.error.type']).to eq(:boom)
+      expect(env['omniauth.error']).to equal(error)
+    end
+  end
+
   context 'on the callback path' do
     it 'runs the setup phase' do
       strategy = ExampleStrategy.new(app, :setup => lambda { |env| env['setup.ran'] = true })

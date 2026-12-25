@@ -33,6 +33,8 @@ module OmniAuth
 
         run_hook(:after_request_phase)
         result
+      rescue OmniAuth::AuthenticityError => e
+        fail!(:authenticity_error, e)
       end
 
       def mock_callback_call
