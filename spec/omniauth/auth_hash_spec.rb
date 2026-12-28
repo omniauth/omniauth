@@ -93,6 +93,17 @@ describe OmniAuth::AuthHash do
       subject.info.name = nil
       expect(subject).not_to be_valid
     end
+
+    it 'is not valid with a blank uid, provider, or name' do
+      subject.uid = ''
+      expect(subject).not_to be_valid
+      subject.uid = '123'
+      subject.provider = '  '
+      expect(subject).not_to be_valid
+      subject.provider = 'example'
+      subject.info.name = ''
+      expect(subject).not_to be_valid
+    end
   end
 
   describe '#name' do
@@ -142,6 +153,15 @@ describe OmniAuth::AuthHash do
     it 'is nil if no name, first, last, nick, or email is available' do
       %w[name first_name last_name nickname email].each { |k| subject.info[k] = nil }
       expect(subject.info.name).to be_nil
+    end
+
+    it 'treats blank strings as missing when falling back' do
+      subject.info.name = '  '
+      subject.info.first_name = ''
+      subject.info.last_name = nil
+      expect(subject.info.name).to eq('meatbag')
+      subject.info.nickname = ''
+      expect(subject.info.name).to eq('fry@planetexpress.com')
     end
 
     it 'is nil if the email is false' do
