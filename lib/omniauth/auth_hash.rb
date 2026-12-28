@@ -17,7 +17,7 @@ module OmniAuth
     # more details there.
     def valid?
       info = info()
-      uid? && provider? && !info.nil? && info.valid?
+      present?(uid) && present?(provider) && !info.nil? && info.valid?
     end
 
     def regular_writer(key, value)
@@ -30,12 +30,17 @@ module OmniAuth
         Hashie::Mash
       end
 
+      # Providers sometimes send empty or whitespace-only strings for
+      # fields they do not have; those count as missing here, so the
+      # fallback chain still reaches a usable value.
       def name
-        return fetch(:name) if self[:name]
-        return "#{first_name} #{last_name}".strip if first_name? || last_name?
-        return nickname if nickname?
+        return fetch(:name) if present?(self[:name])
 
-        email if email?
+        full_name = [first_name, last_name].select { |part| present?(part) }.join(' ')
+        return full_name unless full_name.empty?
+        return nickname if present?(nickname)
+
+        email if present?(email)
       end
 
       def name?
@@ -63,11 +68,15 @@ module OmniAuth
 
       def to_hash
         hash = super
-        hash['name'] ||= name unless instance_variable_defined?(:@subset)
+        hash['name'] = name if !instance_variable_defined?(:@subset) && !present?(hash['name']) && name
         hash
       end
 
     private
+
+      def present?(value)
+        !value.nil? && value != false && !(value.is_a?(String) && value.strip.empty?)
+      end
 
       # Only whether @subset is defined matters, not its value.
       def subset(info)
@@ -77,6 +86,10 @@ module OmniAuth
     end
 
   private
+
+    def present?(value)
+      !value.nil? && value != false && !(value.is_a?(String) && value.strip.empty?)
+    end
 
     # Hashie hands the writer an AuthHash it has just copied, so its entries
     # can move into the InfoHash as they are. Copying it again with
