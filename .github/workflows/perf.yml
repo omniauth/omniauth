@@ -27,7 +27,7 @@ permissions: {}
 jobs:
   # Duel's job, which runs the branch's code, so it only reads.
   duel:
-    uses: sferik/duel-ruby/.github/workflows/duel.yml@v0.4.0
+    uses: sferik/duel-ruby/.github/workflows/duel.yml@v0.5.0
     permissions:
       contents: read
       pull-requests: read # for the pull request's labels (see c.accept_label)
