@@ -45,7 +45,7 @@ jobs:
   push:
     needs: duel
     if: ${{ !cancelled() && github.event_name == 'push' }}
-    uses: sferik/duel-ruby/.github/workflows/duel-push.yml@v0.4.0
+    uses: sferik/duel-ruby/.github/workflows/duel-push.yml@v0.5.0
     permissions:
       contents: write # to comment on the commit, move the passed branch, and the badge's
     with:
