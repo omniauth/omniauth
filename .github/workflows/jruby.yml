@@ -12,32 +12,24 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}-latest
-    # jruby-head is unreleased and can break for reasons outside OmniAuth, so
-    # don't fail the build on it.
+    # jruby-head runs nightly instead (see nightly.yml).
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu, macos, windows]
-        jruby: [jruby, jruby-head]
+        jruby: [jruby]
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - id: ruby
-      name: Set up Ruby
-      continue-on-error: ${{ matrix.jruby == 'jruby-head' }}
+    - name: Set up Ruby
       uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
       with:
         ruby-version: ${{ matrix.jruby }}
         bundler-cache: true
       env:
         JRUBY_OPTS: --debug
-    - id: tests
-      name: Run tests
-      continue-on-error: ${{ matrix.jruby == 'jruby-head' }}
+    - name: Run tests
       env:
         JRUBY_OPTS: --debug
       run: bundle exec rake spec
-    - name: Note an advisory failure
-      if: steps.ruby.outcome == 'failure' || steps.tests.outcome == 'failure'
-      run: echo "::warning title=Advisory failure::A step failed, but this job is allowed to fail, so the build still passes"

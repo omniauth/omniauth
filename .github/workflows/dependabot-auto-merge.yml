@@ -9,7 +9,6 @@ on:
       - "JRuby"
       - "Ruby"
       - "Perf"
-      - "TruffleRuby"
     types: [completed]
   pull_request_review:
     types: [submitted]
