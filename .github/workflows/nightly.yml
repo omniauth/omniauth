@@ -1,0 +1,56 @@
+name: Nightly
+
+# The unreleased Rubies, which can break for reasons outside OmniAuth. They
+# run once a night rather than on every pull request, so a failure holds up
+# nothing.
+on:
+  schedule:
+    - cron: "59 7 * * *"
+  workflow_dispatch:
+
+# The jobs only read the repository, so don't give them write access.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu, macos, windows]
+        # debug is a debug build of ruby-head.
+        #
+        # The latest TruffleRuby release, 40.0, calls a String's own #dup
+        # inside a regexp match, which trips the specs that check
+        # escape_javascript doesn't copy its argument. truffleruby-head has the
+        # fix (https://github.com/truffleruby/truffleruby/commit/7505177e7), so
+        # test truffleruby on pull requests once a release ships with it.
+        ruby: [head, debug, jruby-head, truffleruby-head]
+        exclude:
+        # Debug builds aren't available on Windows.
+        - os: windows
+          ruby: debug
+        # TruffleRuby doesn't support Windows.
+        - os: windows
+          ruby: truffleruby-head
+    env:
+      JRUBY_OPTS: ${{ matrix.ruby == 'jruby-head' && '--debug' || '' }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+      with:
+        ruby-version: ${{ matrix.ruby }}
+        bundler-cache: true
+    # The specs fail on truffleruby-head for now, so there a failure only
+    # leaves a warning, rather than failing every night.
+    - id: tests
+      name: Run tests
+      continue-on-error: ${{ matrix.ruby == 'truffleruby-head' }}
+      run: bundle exec rake spec
+    - name: Note an advisory failure
+      if: matrix.ruby == 'truffleruby-head' && steps.tests.outcome == 'failure'
+      run: echo "::warning title=TruffleRuby::The specs failed on truffleruby-head, which is allowed to fail"

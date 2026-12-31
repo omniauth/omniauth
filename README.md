@@ -2,7 +2,7 @@
 
 [![Gem Version](http://img.shields.io/gem/v/omniauth.svg)][gem]
 [![Ruby](https://github.com/omniauth/omniauth/actions/workflows/main.yml/badge.svg)][githubactions]
-[![TruffleRuby](https://github.com/omniauth/omniauth/actions/workflows/truffle_ruby.yml/badge.svg)][githubactionstruffle]
+[![Nightly](https://github.com/omniauth/omniauth/actions/workflows/nightly.yml/badge.svg)][githubactionsnightly]
 [![JRuby](https://github.com/omniauth/omniauth/actions/workflows/jruby.yml/badge.svg)][githubactionsjruby]
 [![Maintainability](https://qlty.sh/gh/omniauth/projects/omniauth/maintainability.svg)][qlty]
 [![Coverage Status](http://img.shields.io/coveralls/omniauth/omniauth.svg)][coveralls]
@@ -10,7 +10,7 @@
 
 [gem]: https://rubygems.org/gems/omniauth
 [githubactions]: https://github.com/omniauth/omniauth/actions/workflows/main.yml
-[githubactionstruffle]: https://github.com/omniauth/omniauth/actions/workflows/truffle_ruby.yml
+[githubactionsnightly]: https://github.com/omniauth/omniauth/actions/workflows/nightly.yml
 [githubactionsjruby]: https://github.com/omniauth/omniauth/actions/workflows/jruby.yml
 [qlty]: https://qlty.sh/gh/omniauth/projects/omniauth
 [coveralls]: https://coveralls.io/r/omniauth/omniauth
