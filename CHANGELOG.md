@@ -15,6 +15,7 @@ versioned together, so those entries cover all of them.
 
 ### Fixed
 - Remembering a sign-in past `OmniAuth.config.max_remembered_sign_ins` forgets the oldest one again with session stores that don't keep a hash's keys in order, such as a Postgres `jsonb` column, which sorts them. Those stores made it forget an arbitrary sign-in, whose callback then failed with `csrf_detected`. `session['omniauth.sign_ins']` is now an array of `[key, sign-in]` pairs, oldest first, instead of a hash. Sign-ins stored in a hash by an earlier version still finish. ([#1204](https://github.com/omniauth/omniauth/issues/1204))
+- `OmniAuth::Builder#options` are merged into a provider's options again when those are given as a hash instead of as keyword arguments, such as `provider :github, KEY, SECRET, settings`. Since 2.1.0 this raised `ArgumentError: Received wrong number of arguments` or set the hash as the strategy's first argument.
 
 ## [2.4.3] - 2026-12-14
 

@@ -32,6 +32,35 @@ describe OmniAuth::Builder do
       expect(middleware.block).to equal(prok)
     end
 
+    it 'merges the options into a hash given as the last argument' do
+      klass = Class.new do
+        include OmniAuth::Strategy
+
+        args :key
+      end
+      settings = Class.new(Hash)[:baz => 'tok']
+      middleware = OmniAuth::Builder.new do
+        options :foo => 'bar', :baz => 'tik'
+        provider klass, 'key', settings
+        run ->(_env) {}
+      end.to_app
+
+      expect(middleware.options).to include('key' => 'key', 'foo' => 'bar', 'baz' => 'tok')
+    end
+
+    it 'leaves a last argument alone when it is not a hash or keyword arguments follow it' do
+      klass = recorder
+      middleware = OmniAuth::Builder.new do
+        options :foo => 'bar'
+        provider klass, 'key'
+        provider klass, {:key => 'secret'}, :baz => 'tok'
+        run ->(_env) {}
+      end.to_app
+
+      expect(middleware).to have_attributes(:args => ['key'], :opts => {:foo => 'bar'})
+      expect(middleware.app).to have_attributes(:args => [{:key => 'secret'}], :opts => {:foo => 'bar', :baz => 'tok'})
+    end
+
     it 'uses the strategy named by a symbol or string' do
       stub_const('OmniAuth::Strategies::MyStrategy', recorder)
       inner = ->(_env) {}

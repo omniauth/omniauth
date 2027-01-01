@@ -42,6 +42,7 @@ module OmniAuth
         end
       end
 
+      opts = args.pop if opts.empty? && args.last.is_a?(Hash)
       use middleware, *args, **options.merge(opts), &block
     end
 
