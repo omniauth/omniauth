@@ -2267,7 +2267,7 @@ describe OmniAuth::Strategy do
       let(:strategy) { ExampleStrategy.new(app, :setup => setup_proc) }
 
       it 'does not call the app on a non-omniauth endpoint' do
-        strategy.call(make_env('/somehwere/else'))
+        strategy.call(make_env('/somewhere/else'))
         expect(strategy.options[:awesome]).not_to eq('sauce')
       end
 
